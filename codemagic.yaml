@@ -65,3 +65,25 @@ workflows:
         submit_to_app_store: true
         release_type: AFTER_APPROVAL
         cancel_previous_submissions: true
+
+  # ストアの画像・動画を入れる（「store-v1」のようなタグで動く）。アプリの組み立てはしない
+  store-assets:
+    name: ストアの画像・動画の更新
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: MARINK_ASC
+    environment:
+      node: 22
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'store-v*'
+          include: true
+    scripts:
+      - name: 使える仕組みの確認（値は表示しない）
+        script: |
+          printenv | cut -d= -f1 | grep -i -E 'APP_STORE|ASC|ISSUER|KEY_ID|PRIVATE' | sort || true
+          app-store-connect --version || true
+          app-store-connect --help | sed -n '1,80p' || true
