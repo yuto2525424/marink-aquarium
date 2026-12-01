@@ -1,0 +1,10 @@
+{
+  "appId": "6834492793",
+  "version": "1.2",
+  "locale": "ja",
+  "displayTypes": ["APP_IPHONE_61", "APP_IPHONE_63", "APP_IPHONE_67"],
+  "previews": ["00-preview.mp4"],
+  "previewFrame": "00:00:06:00",
+  "screenshots": ["01-07-grow.png", "02-08-result.png", "03-01-title.png", "04-03-question.png", "05-04-build.png", "06-10-event.png", "07-09-report.png"],
+  "submit": true
+}

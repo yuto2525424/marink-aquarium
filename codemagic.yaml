@@ -82,8 +82,5 @@ workflows:
         - pattern: 'store-v*'
           include: true
     scripts:
-      - name: 使える仕組みの確認（値は表示しない）
-        script: |
-          printenv | cut -d= -f1 | grep -i -E 'APP_STORE|ASC|ISSUER|KEY_ID|PRIVATE' | sort || true
-          app-store-connect --version || true
-          app-store-connect --help | sed -n '1,80p' || true
+      - name: 紹介ページの動画と画像を入れて、審査に出す（store/config.json のとおり）
+        script: node store/upload.js
