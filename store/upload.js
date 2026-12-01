@@ -9,8 +9,26 @@ const DIR = __dirname;
 const cfg = JSON.parse(fs.readFileSync(path.join(DIR, "config.json"), "utf8"));
 const API = "https://api.appstoreconnect.apple.com";
 const { APP_STORE_CONNECT_ISSUER_ID: ISS, APP_STORE_CONNECT_KEY_IDENTIFIER: KID } = process.env;
-const KEY = (process.env.APP_STORE_CONNECT_PRIVATE_KEY || "").replace(/\\n/g, "\n");
-if (!ISS || !KID || !KEY) throw new Error("App Store Connect の鍵が見つかりません");
+// 鍵は「PEM の文字列」「\n が文字で入った PEM」「ファイルの場所」「中身だけ（base64）」のどれでも読めるようにする
+function loadKey() {
+  let raw = (process.env.APP_STORE_CONNECT_PRIVATE_KEY || "").trim().replace(/^['"]|['"]$/g, "");
+  const filePath = raw.replace(/^@file:/, "");
+  if (!/BEGIN/.test(raw) && raw.length < 300 && fs.existsSync(filePath)) raw = fs.readFileSync(filePath, "utf8").trim();
+  raw = raw.replace(/\\n/g, "\n").replace(/\r/g, "");
+  // 形だけを表示（値は表示しない）
+  console.log("・鍵の形：", JSON.stringify({ length: raw.length, pem: /BEGIN/.test(raw), lines: raw.split("\n").length }));
+  if (/BEGIN/.test(raw)) {
+    const body = raw.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+    raw = "-----BEGIN PRIVATE KEY-----\n" + body.match(/.{1,64}/g).join("\n") + "\n-----END PRIVATE KEY-----\n";
+  } else {
+    let body = raw.replace(/\s+/g, "");
+    try { const dec = Buffer.from(body, "base64").toString("utf8"); if (/BEGIN/.test(dec)) body = dec.replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""); } catch (e) {}
+    raw = "-----BEGIN PRIVATE KEY-----\n" + body.match(/.{1,64}/g).join("\n") + "\n-----END PRIVATE KEY-----\n";
+  }
+  return crypto.createPrivateKey(raw);
+}
+if (!ISS || !KID || !process.env.APP_STORE_CONNECT_PRIVATE_KEY) throw new Error("App Store Connect の鍵が見つかりません");
+const KEY = loadKey();
 
 const b64u = (b) => Buffer.from(b).toString("base64url");
 function token() {
